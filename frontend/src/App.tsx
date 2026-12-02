@@ -1,7 +1,12 @@
-import { useState } from "react";
+import { useState, ReactNode } from "react";
 import Chat from "./components/Chat";
+import SunCanvas from "./components/SunCanvas";
+import Reveal from "./components/Reveal";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
+
+// Horizon height in the hero, as a fraction of its height (from the bottom).
+const HERO_HORIZON = 0.3;
 
 const navLinks = ["Experience", "Skills", "Projects", "About", "Contact"];
 
@@ -18,33 +23,27 @@ const experience = [
     url: "https://dezerv.in",
     role: "Senior Software Engineer — Data & ML",
     period: "Mar 2025 – Present",
-    dot: "#818cf8",
     tagline: "Bypassed $360K enterprise quote · 49% Snowflake cost cut",
     highlights: [
       {
         text: "Multi-window CNN + LSTM churn model (4 horizons); SHAP feature importance; next-best-action nudge engine",
         metric: "+17% retention",
-        color: "#34d399",
       },
       {
         text: "Follow-up prediction on sales transcripts — K-Means clustering + LLM intent extraction + multi-modal features",
         metric: "+26% follow-ups",
-        color: "#34d399",
       },
       {
         text: "Kafka + Debezium + ClickHouse ingestion pipeline; ClickHouse as unified vector store for RAG & Agentic AI (AWS Bedrock)",
         metric: "10 min → 500 ms",
-        color: "#818cf8",
       },
       {
         text: "Snowflake query profiling & cost attribution across 400+ queries, eliminating unnecessary multi-cluster acceleration",
         metric: "$5.5K → $2.8K/mo",
-        color: "#fbbf24",
       },
       {
         text: "Org-wide PII tokenisation with Skyflow; AWS Lambda external function for on-demand detokenisation",
         metric: "2 wks → 1 day",
-        color: "#818cf8",
       },
     ],
   },
@@ -53,23 +52,19 @@ const experience = [
     url: "https://coindcx.com",
     role: "Software Engineer — Data Engineering",
     period: "Mar 2024 – Mar 2025",
-    dot: "#38bdf8",
     tagline: "~$110K/yr saved · Best Performer of the Quarter 2024",
     highlights: [
       {
         text: "Replaced Confluent managed Kafka with self-managed AWS MSK; built Lambda-architecture ingestion (Bronze + Silver) with DMS, MSK, PySpark — evolving-schema handling, auditing, Slack alerting",
         metric: "$110K/yr",
-        color: "#34d399",
       },
       {
         text: "Led Databricks → Azure Fabric migration; migrated medallion-architecture pipelines with full data lineage continuity",
         metric: "$100K target",
-        color: "#34d399",
       },
       {
         text: "'Lake Trade' monolith → microservices in < 1 month; sole owner for 20+ Gold-layer models serving Data Science, Analytics, CEO office",
         metric: "< 1 month",
-        color: "#818cf8",
       },
     ],
   },
@@ -78,28 +73,23 @@ const experience = [
     url: "https://jumbotail.com",
     role: "Software Engineer — Data Engineering",
     period: "Nov 2022 – Mar 2024",
-    dot: "#34d399",
     tagline: "98% compute cut · Best Performer of the Year 2023",
     highlights: [
       {
         text: "Spark Structured Streaming CDC system with checkpointed exactly-once delivery guarantees",
         metric: "100M+ events/day",
-        color: "#818cf8",
       },
       {
         text: "Deployed Trino as query engine; built custom Scala autoscaling service",
         metric: "$36K → $25K/yr",
-        color: "#34d399",
       },
       {
         text: "Parquet partition pruning + predicate pushdown — cut PySpark compute by 98%",
         metric: "$16.8K saved/yr",
-        color: "#34d399",
       },
       {
         text: "Python + Metabase API backend with JWT auth and intelligent response caching",
         metric: "1,000+ B2B clients",
-        color: "#818cf8",
       },
     ],
   },
@@ -108,18 +98,15 @@ const experience = [
     url: "#",
     role: "Co-Founder & Product Lead",
     period: "Jun 2020 – Mar 2021",
-    dot: "#fbbf24",
     tagline: "Seed stage · 12-person team",
     highlights: [
       {
         text: "Raised seed funding; built and managed a 12-member cross-functional team from the ground up",
         metric: "₹5 Lakhs+ raised",
-        color: "#fbbf24",
       },
       {
         text: "Owned the full product roadmap, feature specs, user onboarding strategy, and end-to-end UI/UX design",
         metric: "",
-        color: "",
       },
     ],
   },
@@ -128,12 +115,10 @@ const experience = [
 const skillGroups = [
   {
     label: "Languages",
-    color: "#818cf8",
     items: ["Python", "PySpark", "SQL", "Scala", "Java", "JavaScript", "React"],
   },
   {
     label: "Data Engineering",
-    color: "#38bdf8",
     items: [
       "Apache Spark",
       "Apache Kafka",
@@ -153,7 +138,6 @@ const skillGroups = [
   },
   {
     label: "ML & AI",
-    color: "#a78bfa",
     items: [
       "MLOps",
       "SageMaker",
@@ -172,7 +156,6 @@ const skillGroups = [
   },
   {
     label: "AWS Cloud",
-    color: "#fbbf24",
     items: [
       "Lambda",
       "S3",
@@ -191,7 +174,6 @@ const skillGroups = [
   },
   {
     label: "Tools & Infra",
-    color: "#34d399",
     items: [
       "Docker",
       "Argo Workflows",
@@ -221,7 +203,6 @@ const personalProjects = [
       "Supabase for auth, storage, and real-time garment catalogue",
       "FastAPI backend handling image processing and Fashn AI orchestration",
     ],
-    color: "#a78bfa",
     status: "Live",
   },
   {
@@ -236,7 +217,6 @@ const personalProjects = [
       "Instant download of the trimmed PDF",
       "Handles large PDFs without page-count limits",
     ],
-    color: "#38bdf8",
     status: "Live",
   },
   {
@@ -251,10 +231,42 @@ const personalProjects = [
       "Flags out-of-range values with severity indicators",
       "Full plain-language health summary at the top of the report",
     ],
-    color: "#34d399",
     status: "Live",
   },
 ];
+
+const offTheClock = [
+  {
+    title: "Bass lover",
+    text: "Loves good sound and sound hardware: headphones, earphones and music systems.",
+  },
+  {
+    title: "On repeat",
+    text: "Haryanvi romantic songs, like Bairan, for the last 3–4 months.",
+  },
+  {
+    title: "Slow mornings",
+    text: "A great breakfast, slow music, great vibes. Sunrise over sunset, sunny days over cloudy ones — even as a night owl.",
+  },
+  {
+    title: "Table tennis",
+    text: "The new sport, and getting good at it. Loves to conquer a niche and go deep.",
+  },
+];
+
+const awards = [
+  { award: "Best Performer of the Quarter", where: "CoinDCX", year: "2024" },
+  { award: "Best Performer of the Year", where: "Jumbotail", year: "2023" },
+  { award: "Best Performer of the Quarter", where: "Jumbotail", year: "2023" },
+];
+
+// Fixed star positions for the night sky in the contact section.
+const stars = Array.from({ length: 48 }, (_, i) => ({
+  left: (i * 37.3 + 11) % 100,
+  top: (i * 53.7 + 7) % 70,
+  size: i % 4 === 0 ? 2 : 1,
+  delay: (i * 0.37) % 3.2,
+}));
 
 // ─── Small inline components ─────────────────────────────────────────────────
 
@@ -295,6 +307,33 @@ function ExternalLinkIcon({ size = 13 }: { size?: number }) {
   );
 }
 
+function SectionHead({
+  time,
+  eyebrow,
+  title,
+  dark = false,
+}: {
+  time: string;
+  eyebrow: string;
+  title: ReactNode;
+  dark?: boolean;
+}) {
+  return (
+    <Reveal className="mb-14">
+      <p
+        className={`text-xs font-mono tracking-wide uppercase mb-4 ${
+          dark ? "text-paper/55" : "text-ink-dim"
+        }`}
+      >
+        <span className="text-sun">{time}</span> · {eyebrow}
+      </p>
+      <h2 className="font-display text-5xl sm:text-6xl font-semibold tracking-tight">
+        {title}
+      </h2>
+    </Reveal>
+  );
+}
+
 // ─── Main App ─────────────────────────────────────────────────────────────────
 
 export default function App() {
@@ -302,15 +341,15 @@ export default function App() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
-    <div className="min-h-screen bg-bg text-text-primary font-sans">
+    <div className="min-h-screen bg-paper text-ink font-sans">
       {/* ── Navigation ─────────────────────────────────────────────────── */}
-      <nav className="fixed top-0 left-0 right-0 z-30 bg-bg/80 backdrop-blur-md border-b border-border">
-        <div className="max-w-5xl mx-auto px-6 py-4 flex items-center justify-between">
+      <nav className="fixed top-0 left-0 right-0 z-30 bg-paper/70 backdrop-blur-md border-b border-ink/10">
+        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
           <a
             href="#hero"
-            className="font-heading font-bold text-accent text-lg tracking-tight"
+            className="font-display font-semibold text-ink text-xl tracking-tight"
           >
-            SR
+            SR<span className="text-sun">.</span>
           </a>
 
           <div className="hidden md:flex items-center gap-8">
@@ -318,7 +357,7 @@ export default function App() {
               <a
                 key={link}
                 href={`#${link.toLowerCase()}`}
-                className="text-sm text-text-dim hover:text-white transition-colors"
+                className="text-sm text-ink-dim hover:text-ink transition-colors"
               >
                 {link}
               </a>
@@ -328,17 +367,17 @@ export default function App() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setChatOpen(true)}
-              className="hidden md:flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-lg bg-white text-accent hover:bg-white/90 transition-colors"
+              className="hidden md:flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-full bg-ink text-paper hover:bg-ink/85 transition-colors"
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sun opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-sun" />
               </span>
               Chat with AI
             </button>
 
             <button
-              className="md:hidden text-text-dim hover:text-white p-1"
+              className="md:hidden text-ink-dim hover:text-ink p-1"
               onClick={() => setMobileNavOpen((v) => !v)}
               aria-label="Menu"
             >
@@ -369,13 +408,13 @@ export default function App() {
         </div>
 
         {mobileNavOpen && (
-          <div className="md:hidden border-t border-border bg-bg/95 px-6 py-4 flex flex-col gap-4">
+          <div className="md:hidden border-t border-ink/10 bg-paper/95 px-6 py-4 flex flex-col gap-4">
             {navLinks.map((link) => (
               <a
                 key={link}
                 href={`#${link.toLowerCase()}`}
                 onClick={() => setMobileNavOpen(false)}
-                className="text-sm text-text-dim hover:text-white transition-colors"
+                className="text-sm text-ink-dim hover:text-ink transition-colors"
               >
                 {link}
               </a>
@@ -385,7 +424,7 @@ export default function App() {
                 setMobileNavOpen(false);
                 setChatOpen(true);
               }}
-              className="text-sm font-medium text-accent text-left"
+              className="text-sm font-medium text-sun text-left"
             >
               Chat with AI →
             </button>
@@ -394,35 +433,42 @@ export default function App() {
       </nav>
 
       {/* ── Hero ───────────────────────────────────────────────────────── */}
-      <section id="hero" className="pt-32 pb-24 px-6 dot-grid">
-        <div className="max-w-5xl mx-auto">
+      <section
+        id="hero"
+        className="relative min-h-[100svh] flex flex-col overflow-hidden bg-paper text-ink"
+      >
+        {/* Shown only if WebGL is not available */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_72%_62%,#ffb27a_0%,#fbf5ec_42%)]" />
+        <SunCanvas horizon={HERO_HORIZON} />
+
+        <div className="relative flex-1 max-w-6xl w-full mx-auto px-6 pt-32 pb-10">
           <div className="flex items-center gap-2 mb-8">
-            <span className="w-1.5 h-1.5 rounded-full bg-green" />
-            <span className="text-xs text-text-dim font-mono">
+            <span className="w-1.5 h-1.5 rounded-full bg-[#2f9e44]" />
+            <span className="text-xs text-ink-dim font-mono">
               Available · Bangalore, India
             </span>
           </div>
 
-          <h1 className="font-heading text-5xl sm:text-6xl lg:text-7xl font-bold tracking-tighter leading-none mb-6">
-            <span className="gradient-text">Sagar Singh</span>
+          <h1 className="font-display text-6xl sm:text-7xl lg:text-8xl font-semibold tracking-tight leading-[0.95] mb-8">
+            Sagar Singh
             <br />
-            <span className="text-white">Rawal</span>
+            <em className="font-normal italic text-sun">Rawal</em>
           </h1>
 
-          <p className="text-xl text-text-dim max-w-xl leading-relaxed mb-4">
+          <p className="text-lg sm:text-xl text-ink max-w-md leading-relaxed mb-3">
             Senior Data &amp; ML Engineer. Real-time pipelines, MLOps, and
             Agentic AI at scale.
           </p>
-          <p className="text-sm text-text-muted max-w-lg leading-relaxed mb-10">
+          <p className="text-sm text-ink-dim max-w-md leading-relaxed mb-10">
             3.5+ years at Dezerv, CoinDCX, and Jumbotail — building systems
             that process hundreds of millions of events daily and deliver
             measurable business outcomes.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4 mb-16">
+          <div className="flex flex-wrap items-center gap-3">
             <a
               href="mailto:sagarsinghraw77@gmail.com"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent text-white font-medium text-sm hover:bg-accent/90 transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink text-paper font-medium text-sm hover:bg-ink/85 transition-colors"
             >
               Get in touch <ArrowRight />
             </a>
@@ -430,112 +476,89 @@ export default function App() {
               href="https://linkedin.com/in/sagraw77"
               target="_blank"
               rel="noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg border border-border-up text-text-dim font-medium text-sm hover:text-white hover:border-white/20 transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full border border-ink/20 text-ink font-medium text-sm hover:border-ink/50 transition-colors"
             >
               LinkedIn <ExternalLinkIcon />
             </a>
             <button
               onClick={() => setChatOpen(true)}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-accent font-medium text-sm hover:bg-white/90 transition-colors"
+              className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-sun text-paper font-medium text-sm hover:bg-sun/90 transition-colors"
             >
               <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-paper opacity-60" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-paper" />
               </span>
               Ask my AI
             </button>
           </div>
+        </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-px bg-border rounded-xl overflow-hidden">
+        {/* Stats sit on the water, below the horizon */}
+        <div className="relative max-w-6xl w-full mx-auto px-6 pb-8">
+          <p className="text-xs font-mono text-ink-dim mb-4 sm:text-right">
+            Night owl. Still a sunrise person.
+          </p>
+          <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-ink/15">
             {stats.map((s) => (
-              <div
-                key={s.label}
-                className="bg-surface px-6 py-5 hover:bg-surface-up transition-colors"
-              >
-                <p className="font-heading text-2xl font-bold text-white mb-1">
+              <div key={s.label} className="pt-4 pr-4">
+                <p className="font-display text-3xl font-semibold text-ink mb-1">
                   {s.value}
                 </p>
-                <p className="text-xs text-text-muted">{s.label}</p>
+                <p className="text-xs font-mono text-ink-dim">{s.label}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── Experience ─────────────────────────────────────────────────── */}
-      <section id="experience" className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-14">
-            <p className="text-xs font-mono text-accent tracking-wide uppercase mb-3">
-              Work history
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Experience
-            </h2>
-          </div>
+      {/* ── Experience · morning ───────────────────────────────────────── */}
+      <section
+        id="experience"
+        className="py-28 px-6"
+        style={{ background: "linear-gradient(#f1e2d2, #fbf5ec 240px)" }}
+      >
+        <div className="max-w-6xl mx-auto">
+          <SectionHead time="09:00" eyebrow="Work history" title="Experience" />
 
-          <div className="relative">
-            <div className="absolute left-[7px] top-2 bottom-2 w-px timeline-line hidden md:block" />
+          <div>
+            {experience.map((job) => (
+              <Reveal key={job.company}>
+                <article className="grid md:grid-cols-[240px_1fr] gap-6 md:gap-12 py-12 border-t border-ink/10">
+                  <div>
+                    <p className="text-xs font-mono text-ink-dim mb-3">{job.period}</p>
+                    <h3 className="font-display text-4xl font-semibold tracking-tight mb-2">
+                      {job.url !== "#" ? (
+                        <a
+                          href={job.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-baseline gap-2 hover:text-sun transition-colors"
+                        >
+                          {job.company}
+                          <ExternalLinkIcon size={14} />
+                        </a>
+                      ) : (
+                        job.company
+                      )}
+                    </h3>
+                    <p className="text-sm text-ink-dim leading-relaxed">{job.role}</p>
+                  </div>
 
-            <div className="space-y-10">
-              {experience.map((job, idx) => (
-                <div key={idx} className="md:pl-10 relative">
-                  <div
-                    className="absolute left-0 top-1.5 w-3.5 h-3.5 rounded-full hidden md:block"
-                    style={{
-                      backgroundColor: job.dot,
-                      boxShadow: `0 0 8px ${job.dot}60`,
-                    }}
-                  />
-
-                  <div className="bg-surface border border-border rounded-xl p-6 hover:border-border-up transition-colors">
-                    <div className="flex flex-wrap items-start justify-between gap-4 mb-3">
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-heading text-xl font-semibold text-white">
-                            {job.company}
-                          </h3>
-                          {job.url !== "#" && (
-                            <a
-                              href={job.url}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="text-text-muted hover:text-text-dim transition-colors"
-                            >
-                              <ExternalLinkIcon size={12} />
-                            </a>
-                          )}
-                        </div>
-                        <p className="text-sm text-text-dim">{job.role}</p>
-                      </div>
-                      <p className="text-xs font-mono text-text-muted">
-                        {job.period}
-                      </p>
-                    </div>
-
-                    <p
-                      className="text-xs font-mono font-medium mb-5"
-                      style={{ color: job.dot }}
-                    >
+                  <div>
+                    <p className="font-display italic text-xl text-sun mb-6">
                       {job.tagline}
                     </p>
-
-                    <ul className="space-y-3">
-                      {job.highlights.map((h, hi) => (
+                    <ul>
+                      {job.highlights.map((h) => (
                         <li
-                          key={hi}
-                          className="flex items-start gap-3 text-sm text-text-dim leading-relaxed"
+                          key={h.text}
+                          className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-8 py-3.5 border-b border-ink/[0.06] last:border-0"
                         >
-                          <span className="mt-2 w-1 h-1 rounded-full bg-text-muted flex-shrink-0" />
-                          <span className="flex-1">{h.text}</span>
+                          <span className="text-[15px] text-ink/80 leading-relaxed">
+                            {h.text}
+                          </span>
                           {h.metric && (
-                            <span
-                              className="flex-shrink-0 text-xs font-medium font-mono px-2 py-0.5 rounded-md whitespace-nowrap"
-                              style={{
-                                color: h.color,
-                                backgroundColor: `${h.color}18`,
-                              }}
-                            >
+                            <span className="font-display text-lg font-semibold text-ink whitespace-nowrap">
                               {h.metric}
                             </span>
                           )}
@@ -543,434 +566,304 @@ export default function App() {
                       ))}
                     </ul>
                   </div>
-                </div>
-              ))}
-            </div>
+                </article>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* ── Skills ─────────────────────────────────────────────────────── */}
+      {/* ── Skills · midday ────────────────────────────────────────────── */}
       <section
         id="skills"
-        className="py-24 px-6"
-        style={{ background: "rgba(13,13,26,0.5)" }}
+        className="py-28 px-6"
+        style={{ background: "linear-gradient(#fbf5ec, #fffbf4)" }}
       >
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-14">
-            <p className="text-xs font-mono text-accent tracking-wide uppercase mb-3">
-              Tech stack
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Skills
-            </h2>
-          </div>
+        <div className="max-w-6xl mx-auto">
+          <SectionHead time="12:00" eyebrow="Tech stack" title="Skills" />
 
-          <div className="space-y-8">
-            {skillGroups.map((group) => (
-              <div key={group.label}>
-                <p
-                  className="text-xs font-mono font-medium uppercase tracking-wide mb-3"
-                  style={{ color: group.color }}
-                >
-                  {group.label}
+          {skillGroups.map((group) => (
+            <Reveal key={group.label}>
+              <div className="grid md:grid-cols-[240px_1fr] gap-3 md:gap-12 py-8 border-t border-ink/10">
+                <p className="text-xs font-mono uppercase tracking-wide text-ink-dim pt-2">
+                  {group.label}{" "}
+                  <span className="text-ink/30">({group.items.length})</span>
                 </p>
-                <div className="flex flex-wrap gap-2">
-                  {group.items.map((skill) => (
-                    <span
-                      key={skill}
-                      className="text-sm px-3 py-1.5 rounded-lg border text-text-dim hover:text-white transition-colors"
-                      style={{
-                        borderColor: `${group.color}25`,
-                        backgroundColor: `${group.color}08`,
-                      }}
-                    >
-                      {skill}
+                <p className="font-display text-2xl sm:text-3xl leading-snug text-ink">
+                  {group.items.map((skill, i) => (
+                    <span key={skill}>
+                      <span className="whitespace-nowrap">
+                        <span className="hover:text-sun transition-colors cursor-default">
+                          {skill}
+                        </span>
+                        {i < group.items.length - 1 && (
+                          <span className="text-sun/50 ml-2.5">·</span>
+                        )}
+                      </span>{" "}
                     </span>
                   ))}
-                </div>
+                </p>
               </div>
-            ))}
-          </div>
+            </Reveal>
+          ))}
         </div>
       </section>
 
-      {/* ── Personal Projects ──────────────────────────────────────────── */}
-      <section id="projects" className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-14">
-            <p className="text-xs font-mono text-accent tracking-wide uppercase mb-3">
-              Side work
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Personal Projects
-            </h2>
-          </div>
+      {/* ── Personal Projects · afternoon ──────────────────────────────── */}
+      <section
+        id="projects"
+        className="py-28 px-6"
+        style={{ background: "linear-gradient(#fffbf4, #f8ead9)" }}
+      >
+        <div className="max-w-6xl mx-auto">
+          <SectionHead
+            time="16:00"
+            eyebrow="Side work"
+            title={
+              <>
+                Personal <em className="font-normal italic text-sun">Projects</em>
+              </>
+            }
+          />
 
           <div className="grid md:grid-cols-3 gap-5">
-            {personalProjects.map((project) => (
-              <div
-                key={project.name}
-                className="bg-surface border border-border rounded-xl p-6 flex flex-col hover:border-border-up transition-colors"
-              >
-                {/* Header */}
-                <div className="flex items-start justify-between gap-3 mb-3">
-                  <h3 className="font-heading text-lg font-semibold text-white">
+            {personalProjects.map((project, idx) => (
+              <Reveal key={project.name} delay={idx * 120} className="h-full">
+                <div className="h-full bg-[#fffdf9] border border-ink/10 rounded-2xl p-7 flex flex-col hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(120,60,20,0.35)] transition-all duration-300">
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="font-mono text-xs text-ink-dim">
+                      {String(idx + 1).padStart(2, "0")}
+                    </span>
+                    <span className="flex items-center gap-1.5 text-[11px] font-mono text-ink-dim">
+                      <span className="w-1.5 h-1.5 rounded-full bg-[#2f9e44]" />
+                      {project.status}
+                    </span>
+                  </div>
+
+                  <h3 className="font-display text-3xl font-semibold tracking-tight mb-1">
                     {project.name}
                   </h3>
-                  <span
-                    className="flex-shrink-0 text-[10px] font-mono font-medium px-2 py-0.5 rounded-full"
-                    style={{
-                      color: project.color,
-                      backgroundColor: `${project.color}18`,
-                    }}
-                  >
-                    {project.status}
-                  </span>
+                  <p className="font-display italic text-sun mb-4">{project.tagline}</p>
+
+                  <p className="text-sm text-ink/75 leading-relaxed mb-5">
+                    {project.description}
+                  </p>
+
+                  <ul className="space-y-2 mb-6 flex-1">
+                    {project.highlights.map((h) => (
+                      <li key={h} className="flex gap-2.5 text-[13px] text-ink-dim leading-relaxed">
+                        <span className="text-sun flex-shrink-0">—</span>
+                        {h}
+                      </li>
+                    ))}
+                  </ul>
+
+                  <p className="pt-4 border-t border-ink/10 text-[11px] font-mono text-ink-dim leading-relaxed">
+                    {project.stack.join(" / ")}
+                  </p>
                 </div>
-
-                <p
-                  className="text-xs font-mono font-medium mb-3"
-                  style={{ color: project.color }}
-                >
-                  {project.tagline}
-                </p>
-
-                <p className="text-sm text-text-dim leading-relaxed mb-5">
-                  {project.description}
-                </p>
-
-                {/* Highlights */}
-                <ul className="space-y-2 mb-6 flex-1">
-                  {project.highlights.map((h) => (
-                    <li key={h} className="flex items-start gap-2 text-xs text-text-dim leading-relaxed">
-                      <span
-                        className="mt-1.5 w-1 h-1 rounded-full flex-shrink-0"
-                        style={{ backgroundColor: project.color }}
-                      />
-                      {h}
-                    </li>
-                  ))}
-                </ul>
-
-                {/* Stack */}
-                <div className="flex flex-wrap gap-1.5 pt-4 border-t border-border">
-                  {project.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="text-[11px] px-2 py-0.5 rounded-md border text-text-muted"
-                      style={{
-                        borderColor: `${project.color}20`,
-                        backgroundColor: `${project.color}08`,
-                      }}
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-              </div>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── About ──────────────────────────────────────────────────────── */}
-      <section id="about" className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-14">
-            <p className="text-xs font-mono text-accent tracking-wide uppercase mb-3">
-              Background
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              About
-            </h2>
-          </div>
+      {/* ── About · golden hour ────────────────────────────────────────── */}
+      <section
+        id="about"
+        className="py-28 px-6"
+        style={{ background: "linear-gradient(#f8ead9, #efcfb0)" }}
+      >
+        <div className="max-w-6xl mx-auto">
+          <SectionHead time="18:30" eyebrow="Background" title="About" />
 
           <div className="grid md:grid-cols-3 gap-5 mb-5">
-            {/* Education */}
-            <div className="bg-surface border border-border rounded-xl p-6 hover:border-border-up transition-colors">
-              <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center mb-4"
-                style={{ backgroundColor: "rgba(129,140,248,0.1)" }}
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#818cf8"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
-                </svg>
+            <Reveal className="h-full">
+              <div className="h-full bg-[#fffaf3]/70 border border-ink/10 rounded-2xl p-7">
+                <p className="text-xs font-mono uppercase tracking-wide text-sun mb-4">
+                  Education
+                </p>
+                <p className="font-display text-2xl font-semibold mb-1">NIT Kurukshetra</p>
+                <p className="text-sm text-ink-dim mb-1">B.Tech · 2017 – 2021</p>
+                <p className="text-sm font-mono text-ink">GPA 8.0 / 10.0</p>
               </div>
-              <p className="text-xs font-mono text-accent uppercase tracking-wide mb-3">
-                Education
-              </p>
-              <p className="font-heading font-semibold text-white mb-1">
-                NIT Kurukshetra
-              </p>
-              <p className="text-sm text-text-dim mb-1">B.Tech · 2017 – 2021</p>
-              <p className="text-sm font-mono text-green">GPA 8.0 / 10.0</p>
-            </div>
+            </Reveal>
 
-            {/* Sports */}
-            <div className="bg-surface border border-border rounded-xl p-6 hover:border-border-up transition-colors">
-              <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center mb-4"
-                style={{ backgroundColor: "rgba(52,211,153,0.1)" }}
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#34d399"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z" />
-                  <line x1="2" y1="12" x2="22" y2="12" />
-                </svg>
+            <Reveal className="h-full" delay={120}>
+              <div className="h-full bg-[#fffaf3]/70 border border-ink/10 rounded-2xl p-7">
+                <p className="text-xs font-mono uppercase tracking-wide text-sun mb-4">
+                  Cricket
+                </p>
+                <p className="font-display text-2xl font-semibold mb-3">Played Nationals</p>
+                <ul className="space-y-1.5 text-sm text-ink-dim">
+                  <li>U-14 — Bengal</li>
+                  <li>U-16 — Uttar Pradesh</li>
+                  <li>Now: leather-ball tournaments with United Bengaluru Bulls</li>
+                </ul>
               </div>
-              <p className="text-xs font-mono text-green uppercase tracking-wide mb-3">
-                Sports
-              </p>
-              <p className="font-heading font-semibold text-white mb-3">
-                State-Level Cricketer
-              </p>
-              <div className="space-y-2">
-                <div className="flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-green flex-shrink-0" />
-                  <p className="text-sm text-text-dim">U-14 — Bengal</p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="w-1 h-1 rounded-full bg-green flex-shrink-0" />
-                  <p className="text-sm text-text-dim">U-16 — Uttar Pradesh</p>
-                </div>
-              </div>
-            </div>
+            </Reveal>
 
-            {/* Writing */}
-            <div className="bg-surface border border-border rounded-xl p-6 hover:border-border-up transition-colors">
-              <div
-                className="w-9 h-9 rounded-lg flex items-center justify-center mb-4"
-                style={{ backgroundColor: "rgba(251,191,36,0.1)" }}
-              >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="#fbbf24"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                >
-                  <path d="M12 20h9" />
-                  <path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z" />
-                </svg>
+            <Reveal className="h-full" delay={240}>
+              <div className="h-full bg-[#fffaf3]/70 border border-ink/10 rounded-2xl p-7">
+                <p className="text-xs font-mono uppercase tracking-wide text-sun mb-4">
+                  Writing
+                </p>
+                <p className="font-display text-2xl font-semibold mb-1">Technical Author</p>
+                <p className="text-sm text-ink-dim leading-relaxed">
+                  Data Engineering series on Medium — published under CoinDCX's
+                  engineering blog
+                </p>
               </div>
-              <p className="text-xs font-mono text-amber uppercase tracking-wide mb-3">
-                Writing
-              </p>
-              <p className="font-heading font-semibold text-white mb-1">
-                Technical Author
-              </p>
-              <p className="text-sm text-text-dim leading-relaxed">
-                Data Engineering series on Medium — published under CoinDCX's
-                engineering blog
-              </p>
-            </div>
+            </Reveal>
           </div>
 
-          {/* Achievements */}
-          <div className="bg-surface border border-border rounded-xl p-6">
-            <p className="text-xs font-mono text-amber uppercase tracking-wide mb-5">
-              Recognition
-            </p>
-            <div className="grid sm:grid-cols-3 gap-6">
-              {[
-                {
-                  award: "Best Performer of the Quarter",
-                  where: "CoinDCX",
-                  year: "2024",
-                },
-                {
-                  award: "Best Performer of the Year",
-                  where: "Jumbotail",
-                  year: "2023",
-                },
-                {
-                  award: "Best Performer of the Quarter",
-                  where: "Jumbotail",
-                  year: "2023",
-                },
-              ].map((a) => (
-                <div key={a.award + a.where} className="flex items-start gap-3">
-                  <span className="mt-0.5 text-amber flex-shrink-0">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
-                    </svg>
-                  </span>
-                  <div>
-                    <p className="text-sm font-medium text-white">{a.award}</p>
-                    <p className="text-xs text-text-muted mt-0.5">
-                      {a.where} · {a.year}
-                    </p>
+          <Reveal>
+            <div className="border-t border-ink/15 pt-10 mt-12 mb-12">
+              <p className="text-xs font-mono uppercase tracking-wide text-ink-dim mb-8">
+                Off the clock
+              </p>
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                {offTheClock.map((item) => (
+                  <div key={item.title}>
+                    <p className="font-display text-xl font-semibold mb-2">{item.title}</p>
+                    <p className="text-sm text-ink/70 leading-relaxed">{item.text}</p>
                   </div>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
+          </Reveal>
+
+          <Reveal>
+            <div className="border-t border-ink/15 pt-10">
+              <p className="text-xs font-mono uppercase tracking-wide text-ink-dim mb-6">
+                Recognition
+              </p>
+              <div className="grid sm:grid-cols-3 gap-6">
+                {awards.map((a) => (
+                  <div key={a.award + a.where + a.year} className="flex items-start gap-3">
+                    <span className="mt-1.5 w-2.5 h-2.5 rounded-full bg-sun flex-shrink-0 shadow-[0_0_12px_rgba(232,89,12,0.6)]" />
+                    <div>
+                      <p className="text-sm font-medium text-ink">{a.award}</p>
+                      <p className="text-xs font-mono text-ink-dim mt-0.5">
+                        {a.where} · {a.year}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
-      {/* ── Contact ────────────────────────────────────────────────────── */}
+      {/* ── Contact · night ────────────────────────────────────────────── */}
       <section
         id="contact"
-        className="py-24 px-6"
-        style={{ background: "rgba(13,13,26,0.5)" }}
+        className="relative overflow-hidden px-6 pt-48 pb-24 text-paper"
+        style={{
+          background:
+            "linear-gradient(#efcfb0 0, #c06a3d 80px, #3b2217 200px, #15100d 100%)",
+        }}
       >
-        <div className="max-w-5xl mx-auto">
-          <div className="mb-14">
-            <p className="text-xs font-mono text-accent tracking-wide uppercase mb-3">
-              Let's talk
-            </p>
-            <h2 className="font-heading text-3xl sm:text-4xl font-bold text-white tracking-tight">
-              Contact
-            </h2>
-          </div>
+        {/* Stars and moon */}
+        <div aria-hidden="true" className="absolute inset-x-0 top-[180px] bottom-0">
+          {stars.map((s, i) => (
+            <span
+              key={i}
+              className="star absolute rounded-full bg-paper"
+              style={{
+                left: `${s.left}%`,
+                top: `${s.top}%`,
+                width: s.size,
+                height: s.size,
+                animationDelay: `${s.delay}s`,
+              }}
+            />
+          ))}
+          <span
+            className="absolute right-[10%] top-0 w-14 h-14 rounded-full"
+            style={{ boxShadow: "14px 10px 0 0 #f4e6cf" }}
+          />
+        </div>
 
-          <div className="grid md:grid-cols-2 gap-5">
-            <div className="bg-surface border border-border rounded-xl p-8">
-              <p className="text-text-dim leading-relaxed mb-8">
+        <div className="relative max-w-6xl mx-auto">
+          <SectionHead time="23:00" eyebrow="Let's talk" title="Contact" dark />
+
+          <div className="grid md:grid-cols-2 gap-12">
+            <Reveal>
+              <p className="text-lg text-paper/80 leading-relaxed mb-10 max-w-md">
                 Open to senior IC roles in data engineering, MLOps, and AI
                 infrastructure. Reach out directly or use the chat on this page.
               </p>
 
-              <div className="space-y-4">
-                <a
-                  href="mailto:sagarsinghraw77@gmail.com"
-                  className="flex items-center gap-3 text-sm text-text-dim hover:text-white transition-colors group"
-                >
-                  <span
-                    className="w-8 h-8 rounded-lg flex items-center justify-center group-hover:bg-accent/15 transition-colors"
-                    style={{ backgroundColor: "rgba(129,140,248,0.1)" }}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#818cf8"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    >
-                      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-                      <polyline points="22,6 12,13 2,6" />
-                    </svg>
-                  </span>
-                  sagarsinghraw77@gmail.com
-                </a>
+              <a
+                href="mailto:sagarsinghraw77@gmail.com"
+                className="block font-display text-2xl sm:text-4xl font-semibold tracking-tight hover:text-sun transition-colors mb-8 break-all sm:break-normal"
+              >
+                sagarsinghraw77@gmail.com
+              </a>
 
+              <div className="space-y-3 font-mono text-sm text-paper/60">
                 <a
                   href="https://linkedin.com/in/sagraw77"
                   target="_blank"
                   rel="noreferrer"
-                  className="flex items-center gap-3 text-sm text-text-dim hover:text-white transition-colors group"
+                  className="flex items-center gap-2 hover:text-paper transition-colors"
                 >
-                  <span
-                    className="w-8 h-8 rounded-lg flex items-center justify-center group-hover:bg-sky/15 transition-colors"
-                    style={{ backgroundColor: "rgba(56,189,248,0.1)" }}
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="#38bdf8">
-                      <path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-2-2 2 2 0 00-2 2v7h-4v-7a6 6 0 016-6zM2 9h4v12H2z" />
-                      <circle cx="4" cy="4" r="2" />
-                    </svg>
-                  </span>
-                  linkedin.com/in/sagraw77
+                  linkedin.com/in/sagraw77 <ExternalLinkIcon size={12} />
                 </a>
-
-                <div className="flex items-center gap-3 text-sm text-text-dim">
-                  <span
-                    className="w-8 h-8 rounded-lg flex items-center justify-center"
-                    style={{ backgroundColor: "rgba(52,211,153,0.1)" }}
-                  >
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="#34d399"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    >
-                      <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.81a19.79 19.79 0 01-3.07-8.67A2 2 0 012 .84h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 8.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z" />
-                    </svg>
-                  </span>
-                  +91 89797 42667
-                </div>
+                <p>+91 89797 42667</p>
               </div>
-            </div>
+            </Reveal>
 
-            <div
-              className="bg-surface border border-accent/20 rounded-xl p-8 flex flex-col justify-between cursor-pointer hover:border-accent/30 transition-colors"
-              onClick={() => setChatOpen(true)}
-            >
-              <div>
-                <div className="flex items-center gap-2 mb-4">
+            <Reveal delay={150}>
+              <button
+                onClick={() => setChatOpen(true)}
+                className="w-full text-left rounded-2xl border border-paper/15 bg-[#1f1612]/80 backdrop-blur-sm p-8 hover:border-sun/60 transition-colors"
+              >
+                <div className="flex items-center gap-2 mb-5">
                   <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-sun opacity-60" />
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-sun" />
                   </span>
-                  <p className="text-xs font-mono text-accent uppercase tracking-wide">
+                  <p className="text-xs font-mono text-sun uppercase tracking-wide">
                     Live AI
                   </p>
                 </div>
-                <h3 className="font-heading text-xl font-semibold text-white mb-3">
+                <h3 className="font-display text-3xl font-semibold mb-3">
                   Chat with Sagar's AI
                 </h3>
-                <p className="text-sm text-text-dim leading-relaxed">
+                <p className="text-sm text-paper/65 leading-relaxed mb-8">
                   Get instant answers about his background, tech stack,
                   achievements, and whether he'd be a fit for your team.
                   Powered by DeepSeek.
                 </p>
-              </div>
-              <div className="mt-6 flex items-center gap-2 text-sm font-medium text-accent">
-                Start a conversation <ArrowRight />
-              </div>
-            </div>
+                <span className="flex items-center gap-2 text-sm font-medium text-sun">
+                  Start a conversation <ArrowRight />
+                </span>
+              </button>
+            </Reveal>
           </div>
         </div>
-      </section>
 
-      {/* ── Footer ─────────────────────────────────────────────────────── */}
-      <footer className="py-8 px-6 border-t border-border">
-        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-text-muted font-mono">
+        {/* ── Footer ───────────────────────────────────────────────────── */}
+        <footer className="relative max-w-6xl mx-auto mt-28 pt-8 border-t border-paper/10 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <p className="text-xs text-paper/45 font-mono">
             © 2026 Sagar Singh Rawal · Bangalore, India
           </p>
-          <p className="text-xs text-text-muted font-mono">
-            sagarsinghraw77@gmail.com
-          </p>
-        </div>
-      </footer>
+          <p className="text-xs text-paper/45 font-mono">sagarsinghraw77@gmail.com</p>
+        </footer>
+      </section>
 
       {/* ── Floating chat button ──────────────────────────────────────── */}
       {!chatOpen && (
         <button
           onClick={() => setChatOpen(true)}
-          className="fixed bottom-6 right-6 z-40 rounded-full bg-accent shadow-lg flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
+          className="fixed bottom-6 right-6 z-40 rounded-full bg-sun flex items-center justify-center hover:scale-105 active:scale-95 transition-transform"
           style={{
             width: 52,
             height: 52,
-            boxShadow: "0 8px 24px rgba(129,140,248,0.35)",
+            boxShadow: "0 10px 28px rgba(232,89,12,0.4)",
           }}
           aria-label="Open chat"
         >
@@ -979,7 +872,7 @@ export default function App() {
             height="20"
             viewBox="0 0 24 24"
             fill="none"
-            stroke="white"
+            stroke="#fbf5ec"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"

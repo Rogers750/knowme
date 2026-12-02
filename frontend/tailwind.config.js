@@ -17,11 +17,17 @@ export default {
         "text-dim": "#94a3b8",
         "text-muted": "#6b7280",
         border: "rgba(255, 255, 255, 0.06)",
+        // Sunrise Studio
+        paper: "#FBF5EC",
+        ink: "#1B1410",
+        "ink-dim": "#5C4F45",
+        sun: "#E8590C",
         "border-up": "rgba(255, 255, 255, 0.1)",
       },
       fontFamily: {
         sans: ["Inter", "sans-serif"],
         heading: ["Space Grotesk", "sans-serif"],
+        display: ["Fraunces", "serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
       letterSpacing: {
