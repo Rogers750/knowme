@@ -2,6 +2,7 @@ import { useState, ReactNode } from "react";
 import Chat from "./components/Chat";
 import SunCanvas from "./components/SunCanvas";
 import Reveal from "./components/Reveal";
+import LightCanvas from "./components/LightCanvas";
 
 // ─── Data ────────────────────────────────────────────────────────────────────
 
@@ -510,6 +511,9 @@ export default function App() {
           </div>
         </div>
       </section>
+
+      {/* Morning light and leaf shadows over the day sections */}
+      <LightCanvas />
 
       {/* ── Experience · morning ───────────────────────────────────────── */}
       <section
